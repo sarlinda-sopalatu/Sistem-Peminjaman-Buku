@@ -1,0 +1,67 @@
+# ============================================================
+# .gitignore — SiPinjam
+# JANGAN commit file sensitif ke GitHub!
+# ============================================================
+
+# --- Kredensial & konfigurasi sensitif ---
+.env
+*.env
+!.env.example
+
+# --- Database (jangan commit data lokal) ---
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+MANIFEST
+
+# --- Virtual environments ---
+venv/
+.venv/
+env/
+ENV/
+.env/
+
+# --- IDE & editor ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Testing ---
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+tests/__pycache__/
+tests/laporan_test.html
+
+# --- Deployment ---
+.render/

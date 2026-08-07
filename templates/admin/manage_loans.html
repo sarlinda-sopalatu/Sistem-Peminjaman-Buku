@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}Kelola Peminjaman{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0"><i class="fas fa-handshake me-2 text-primary"></i>Kelola Peminjaman</h4>
+</div>
+
+<!-- Filter -->
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-2">
+    <form method="GET" class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-light"><i class="fas fa-search text-muted"></i></span>
+          <input type="text" class="form-control" name="search" value="{{ search }}"
+                 placeholder="Nama pengguna atau judul buku…" maxlength="100">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" name="status">
+          <option value="">Semua Status</option>
+          {% for s, label in [('pending','Menunggu'),('active','Aktif'),('overdue','Terlambat'),('returned','Dikembalikan'),('rejected','Ditolak')] %}
+          <option value="{{ s }}" {{ 'selected' if s == status_filter }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+        {% if search or status_filter %}
+          <a href="{{ url_for('admin.manage_loans') }}" class="btn btn-outline-secondary ms-1">Reset</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tabel -->
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-3">#</th>
+            <th>Peminjam</th>
+            <th>Buku</th>
+            <th>Tgl Pinjam</th>
+            <th>Jatuh Tempo</th>
+            <th>Status</th>
+            <th class="text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for loan in loans.items %}
+          <tr>
+            <td class="ps-3 text-muted small">
+              {{ (loans.page - 1) * loans.per_page + loop.index }}
+            </td>
+            <td>
+              <div class="fw-semibold small">{{ loan.borrower.full_name }}</div>
+              <small class="text-muted">@{{ loan.borrower.username }}</small>
+            </td>
+            <td>
+              <div class="small fw-semibold text-truncate" style="max-width:200px;"
+                   title="{{ loan.book.title }}">{{ loan.book.title }}</div>
+              <small class="text-muted">{{ loan.book.author }}</small>
+            </td>
+            <td class="small">{{ loan.loan_date.strftime('%d %b %Y') if loan.loan_date else '—' }}</td>
+                <td class="small">
+                  {% if loan.due_date %}
+                    {% if loan.status in ['active','overdue'] and loan.due_date.strftime('%Y-%m-%d') < now().strftime('%Y-%m-%d') %}
+                      <span class="text-danger fw-semibold">{{ loan.due_date.strftime('%d %b %Y') }}</span>
+                    {% else %}
+                      {{ loan.due_date.strftime('%d %b %Y') }}
+                    {% endif %}
+                  {% else %}—{% endif %}
+                </td>
+            <td>
+              {% set badge = {'pending':'warning','active':'success','overdue':'danger','returned':'secondary','rejected':'dark'} %}
+              {% set label = {'pending':'Menunggu','active':'Aktif','overdue':'Terlambat','returned':'Selesai','rejected':'Ditolak'} %}
+              <span class="badge bg-{{ badge.get(loan.status,'secondary') }}">
+                {{ label.get(loan.status, loan.status) }}
+              </span>
+            </td>
+            <td class="text-center">
+              <div class="d-flex gap-1 justify-content-center flex-wrap">
+                {% if loan.status == 'pending' %}
+                  <form method="POST" action="{{ url_for('admin.approve_loan', lid=loan.id) }}"
+                        onsubmit="return confirm('Setujui peminjaman ini?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-success" title="Setujui">
+                      <i class="fas fa-check"></i>
+                    </button>
+                  </form>
+                  <!-- Modal tolak -->
+                  <button class="btn btn-sm btn-danger" data-bs-toggle="modal"
+                          data-bs-target="#rejectModal{{ loan.id }}" title="Tolak">
+                    <i class="fas fa-times"></i>
+                  </button>
+
+                  <!-- Modal konfirmasi tolak -->
+                  <div class="modal fade" id="rejectModal{{ loan.id }}" tabindex="-1">
+                    <div class="modal-dialog modal-sm">
+                      <div class="modal-content">
+                        <form method="POST" action="{{ url_for('admin.reject_loan', lid=loan.id) }}">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <div class="modal-header">
+                            <h6 class="modal-title">Tolak Peminjaman</h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                          </div>
+                          <div class="modal-body">
+                            <label class="form-label small">Alasan Penolakan (opsional)</label>
+                            <textarea class="form-control form-control-sm" name="admin_notes"
+                                      rows="2" maxlength="500"></textarea>
+                          </div>
+                          <div class="modal-footer py-2">
+                            <button type="submit" class="btn btn-sm btn-danger">Tolak</button>
+                            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Batal</button>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+
+                {% elif loan.status in ['active', 'overdue'] %}
+                  <form method="POST" action="{{ url_for('admin.process_return', lid=loan.id) }}"
+                        onsubmit="return confirm('Proses pengembalian buku ini?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-primary" title="Proses Pengembalian">
+                      <i class="fas fa-undo me-1"></i>Kembalikan
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="text-muted small">
+                    {% if loan.return_date %}{{ loan.return_date.strftime('%d %b') }}{% else %}—{% endif %}
+                  </span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="fas fa-inbox fa-2x mb-2 d-block opacity-25"></i>
+              Tidak ada peminjaman ditemukan.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if loans.pages > 1 %}
+<nav class="mt-3">
+  <ul class="pagination justify-content-center mb-0">
+    <li class="page-item {{ 'disabled' if not loans.has_prev }}">
+      <a class="page-link" href="{{ url_for('admin.manage_loans', page=loans.prev_num, status=status_filter, search=search) }}">
+        <i class="fas fa-chevron-left"></i></a>
+    </li>
+    {% for p in loans.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if p %}
+        <li class="page-item {{ 'active' if p == loans.page }}">
+          <a class="page-link" href="{{ url_for('admin.manage_loans', page=p, status=status_filter, search=search) }}">{{ p }}</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+      {% endif %}
+    {% endfor %}
+    <li class="page-item {{ 'disabled' if not loans.has_next }}">
+      <a class="page-link" href="{{ url_for('admin.manage_loans', page=loans.next_num, status=status_filter, search=search) }}">
+        <i class="fas fa-chevron-right"></i></a>
+    </li>
+  </ul>
+  <p class="text-center text-muted small mt-2">Menampilkan {{ loans.items|length }} dari {{ loans.total }} pinjaman</p>
+</nav>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>
+// Inject now() untuk jinja — workaround: gunakan JS untuk highlight overdue
+</script>
+{% endblock %}

@@ -1,0 +1,26 @@
+# render.yaml — Konfigurasi deployment otomatis ke Render.com
+# Panduan: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: sipinjam
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn run:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true          # Render otomatis buat secret key aman
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: ADMIN_EMAIL
+        value: admin@sipinjam.com
+      - key: ADMIN_PASSWORD
+        generateValue: true          # Render otomatis buat password acak
+      - key: DATABASE_URL
+        value: sqlite:///library.db
+    disk:
+      name: sipinjam-data
+      mountPath: /opt/render/project/src/instance
+      sizeGB: 1

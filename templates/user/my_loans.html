@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Peminjaman Saya{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0"><i class="fas fa-book-reader me-2 text-primary"></i>Peminjaman Saya</h4>
+  <a href="{{ url_for('user.browse_books') }}" class="btn btn-primary btn-sm">
+    <i class="fas fa-plus me-1"></i>Pinjam Buku Baru
+  </a>
+</div>
+
+<!-- Filter Status -->
+<div class="d-flex gap-2 flex-wrap mb-3">
+  <a href="{{ url_for('user.my_loans') }}"
+     class="btn btn-sm {{ 'btn-primary' if not status_filter else 'btn-outline-secondary' }}">
+    Semua
+  </a>
+  {% for s, label in [('pending','Menunggu'),('active','Aktif'),('overdue','Terlambat'),('returned','Selesai'),('rejected','Ditolak')] %}
+  <a href="{{ url_for('user.my_loans', status=s) }}"
+     class="btn btn-sm {{ 'btn-primary' if s == status_filter else 'btn-outline-secondary' }}">
+    {{ label }}
+  </a>
+  {% endfor %}
+</div>
+
+<!-- Daftar Pinjaman -->
+{% if loans.items %}
+<div class="d-flex flex-column gap-3 mb-4">
+  {% for loan in loans.items %}
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <div class="row align-items-center g-3">
+        <div class="col-md-5">
+          <div class="fw-bold">{{ loan.book.title }}</div>
+          <small class="text-muted"><i class="fas fa-pen-nib me-1"></i>{{ loan.book.author }}</small>
+          {% if loan.notes %}
+            <div class="mt-1 small text-muted">
+              <i class="fas fa-comment-alt me-1"></i>{{ loan.notes | truncate(60) }}
+            </div>
+          {% endif %}
+        </div>
+        <div class="col-md-3">
+          <div class="row g-1 text-center">
+            <div class="col-6">
+              <small class="text-muted d-block">Tgl Pinjam</small>
+              <small class="fw-semibold">{{ loan.loan_date.strftime('%d %b %Y') if loan.loan_date else '—' }}</small>
+            </div>
+            <div class="col-6">
+              <small class="text-muted d-block">Jatuh Tempo</small>
+              <small class="fw-semibold {{ 'text-danger' if loan.status == 'overdue' else '' }}">
+                {{ loan.due_date.strftime('%d %b %Y') if loan.due_date else '—' }}
+              </small>
+            </div>
+            {% if loan.return_date %}
+            <div class="col-12 mt-1">
+              <small class="text-muted d-block">Dikembalikan</small>
+              <small class="fw-semibold text-success">{{ loan.return_date.strftime('%d %b %Y') }}</small>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="col-md-2 text-md-center">
+          {% set badge = {'pending':'warning','active':'success','overdue':'danger','returned':'secondary','rejected':'dark'} %}
+          {% set label = {'pending':'Menunggu','active':'Aktif','overdue':'Terlambat','returned':'Selesai','rejected':'Ditolak'} %}
+          <span class="badge bg-{{ badge.get(loan.status,'secondary') }} fs-6">
+            {{ label.get(loan.status, loan.status) }}
+          </span>
+          {% if loan.admin_notes %}
+            <div class="mt-1">
+              <small class="text-muted fst-italic" title="{{ loan.admin_notes }}">
+                <i class="fas fa-info-circle me-1"></i>{{ loan.admin_notes | truncate(30) }}
+              </small>
+            </div>
+          {% endif %}
+        </div>
+        <div class="col-md-2 text-md-end">
+          {% if loan.status == 'pending' %}
+            <form method="POST" action="{{ url_for('user.cancel_loan', lid=loan.id) }}"
+                  onsubmit="return confirm('Batalkan permintaan peminjaman ini?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="fas fa-times me-1"></i>Batalkan
+              </button>
+            </form>
+          {% elif loan.status == 'overdue' %}
+            <span class="badge bg-danger-subtle text-danger p-2">
+              <i class="fas fa-exclamation-triangle me-1"></i>Terlambat
+            </span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if loans.pages > 1 %}
+<nav>
+  <ul class="pagination justify-content-center mb-0">
+    <li class="page-item {{ 'disabled' if not loans.has_prev }}">
+      <a class="page-link" href="{{ url_for('user.my_loans', page=loans.prev_num, status=status_filter) }}">
+        <i class="fas fa-chevron-left"></i></a>
+    </li>
+    {% for p in loans.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+      {% if p %}
+        <li class="page-item {{ 'active' if p == loans.page }}">
+          <a class="page-link" href="{{ url_for('user.my_loans', page=p, status=status_filter) }}">{{ p }}</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">…</span></li>
+      {% endif %}
+    {% endfor %}
+    <li class="page-item {{ 'disabled' if not loans.has_next }}">
+      <a class="page-link" href="{{ url_for('user.my_loans', page=loans.next_num, status=status_filter) }}">
+        <i class="fas fa-chevron-right"></i></a>
+    </li>
+  </ul>
+  <p class="text-center text-muted small mt-2">Halaman {{ loans.page }} dari {{ loans.pages }}</p>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center text-muted py-5">
+  <i class="fas fa-inbox fa-3x mb-3 opacity-25 d-block"></i>
+  <p>Tidak ada data peminjaman.</p>
+  <a href="{{ url_for('user.browse_books') }}" class="btn btn-outline-primary">
+    <i class="fas fa-search me-1"></i>Cari Buku untuk Dipinjam
+  </a>
+</div>
+{% endif %}
+{% endblock %}

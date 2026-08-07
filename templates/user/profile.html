@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Profil Saya{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <!-- Info akun -->
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="bg-success rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+             style="width:60px;height:60px;">
+          <i class="fas fa-user fa-2x text-white"></i>
+        </div>
+        <div class="flex-grow-1">
+          <h5 class="fw-bold mb-0">{{ current_user.full_name }}</h5>
+          <small class="text-muted">{{ current_user.email }}</small>
+          <span class="badge bg-success-subtle text-success d-block mt-1" style="width:fit-content;">Pengguna</span>
+        </div>
+        <div class="text-end d-none d-md-block">
+          <div class="row g-3 text-center">
+            <div class="col-4">
+              <div class="fw-bold text-primary fs-5">{{ loan_stats.total }}</div>
+              <small class="text-muted">Total</small>
+            </div>
+            <div class="col-4">
+              <div class="fw-bold text-success fs-5">{{ loan_stats.active }}</div>
+              <small class="text-muted">Aktif</small>
+            </div>
+            <div class="col-4">
+              <div class="fw-bold text-secondary fs-5">{{ loan_stats.returned }}</div>
+              <small class="text-muted">Selesai</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-0 pt-3">
+        <h5 class="fw-bold mb-0"><i class="fas fa-id-card me-2 text-success"></i>Edit Profil</h5>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('user.profile') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Username</label>
+              <input type="text" class="form-control bg-light" value="{{ current_user.username }}" disabled>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Email</label>
+              <input type="text" class="form-control bg-light" value="{{ current_user.email }}" disabled>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="full_name">Nama Lengkap <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="full_name" name="full_name"
+                     value="{{ current_user.full_name }}" required maxlength="200">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="phone">No. Telepon</label>
+              <input type="text" class="form-control" id="phone" name="phone"
+                     value="{{ current_user.phone or '' }}" maxlength="15">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Bergabung Sejak</label>
+              <input type="text" class="form-control bg-light"
+                     value="{{ current_user.created_at.strftime('%d %B %Y') }}" disabled>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="address">Alamat</label>
+              <textarea class="form-control" id="address" name="address" rows="2" maxlength="500">{{ current_user.address or '' }}</textarea>
+            </div>
+          </div>
+
+          <hr class="my-4">
+          <h6 class="fw-bold text-muted mb-3"><i class="fas fa-key me-2"></i>Ubah Password (opsional)</h6>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="current_password">Password Saat Ini</label>
+              <input type="password" class="form-control" id="current_password" name="current_password"
+                     autocomplete="current-password">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="new_password">Password Baru</label>
+              <input type="password" class="form-control" id="new_password" name="new_password"
+                     minlength="8" autocomplete="new-password" placeholder="Min. 8 karakter">
+              <div class="form-text">Harus mengandung huruf kapital dan angka</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="confirm_password">Konfirmasi Password</label>
+              <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                     autocomplete="new-password" placeholder="Ulangi password baru">
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <button type="submit" class="btn btn-success fw-semibold">
+              <i class="fas fa-save me-1"></i>Simpan Perubahan
+            </button>
+            <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary ms-2">Kembali</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

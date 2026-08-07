@@ -1,0 +1,130 @@
+/* ============================================================
+   SiPinjam — Custom Styles
+   ============================================================ */
+
+/* Google Font via CDN fallback — menggunakan Bootstrap stack */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: #f8f9fa;
+}
+
+/* ---- Navbar ---- */
+.navbar {
+  padding-top: .65rem;
+  padding-bottom: .65rem;
+}
+.navbar-brand {
+  letter-spacing: .5px;
+}
+.nav-link {
+  font-size: .92rem;
+}
+
+/* ---- Cards ---- */
+.card {
+  border-radius: .75rem !important;
+  transition: box-shadow .2s ease, transform .15s ease;
+}
+.card:hover {
+  box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.1) !important;
+}
+
+/* ---- Hero Section ---- */
+.hero-section {
+  background: linear-gradient(135deg, #1565c0 0%, #0288d1 100%);
+}
+
+/* ---- Table ---- */
+.table th {
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: #6c757d;
+}
+.table td {
+  font-size: .9rem;
+  vertical-align: middle;
+}
+
+/* ---- Badges ---- */
+.badge {
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+
+/* ---- Pagination ---- */
+.pagination .page-link {
+  border-radius: .4rem;
+  margin: 0 2px;
+  font-size: .88rem;
+}
+
+/* ---- Alerts ---- */
+.alert {
+  border-radius: .65rem;
+  border-left: 4px solid currentColor;
+}
+
+/* ---- Forms ---- */
+.form-control, .form-select {
+  border-radius: .5rem;
+  font-size: .92rem;
+}
+.form-control:focus, .form-select:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 .2rem rgba(13,110,253,.15);
+}
+.input-group-text {
+  border-radius: .5rem 0 0 .5rem;
+}
+
+/* ---- Buttons ---- */
+.btn {
+  border-radius: .5rem;
+  font-weight: 500;
+}
+.btn-lg {
+  border-radius: .6rem;
+}
+
+/* ---- Book Cover Placeholder ---- */
+.book-cover-sm {
+  flex-shrink: 0;
+}
+
+/* ---- Sidebar-like Stats ---- */
+.stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- Scrollbar thin ---- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: #ced4da; border-radius: 3px; }
+
+/* ---- Responsive fixes ---- */
+@media (max-width: 576px) {
+  .table-responsive table th,
+  .table-responsive table td {
+    white-space: nowrap;
+  }
+}
+
+/* ---- Loading state for forms ---- */
+.btn[data-loading]:disabled {
+  cursor: not-allowed;
+  opacity: .7;
+}
+
+/* ---- Active nav indicator ---- */
+.navbar-nav .nav-link.active {
+  font-weight: 600;
+  border-bottom: 2px solid rgba(255,255,255,.8);
+}
+
+/* ---- Footer ---- */
+footer {
+  font-size: .85rem;
+}

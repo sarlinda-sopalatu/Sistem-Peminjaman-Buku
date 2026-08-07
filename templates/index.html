@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<div class="hero-section rounded-4 shadow-sm p-5 mb-5 text-white text-center"
+     style="background: linear-gradient(135deg, #1565c0 0%, #0288d1 100%);">
+  <h1 class="display-5 fw-bold mb-3">
+    <i class="fas fa-book-open me-3"></i>SiPinjam
+  </h1>
+  <p class="lead mb-4">
+    Sistem Peminjaman Buku Digital<br>
+    <small class="opacity-75">Universitas Muhammadiyah Makassar — Fakultas Teknik Informatika</small>
+  </p>
+  <div class="d-flex justify-content-center gap-3 flex-wrap">
+    <a href="{{ url_for('auth.login') }}" class="btn btn-light btn-lg px-4 fw-semibold">
+      <i class="fas fa-sign-in-alt me-2"></i>Login
+    </a>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg px-4">
+      <i class="fas fa-user-plus me-2"></i>Daftar Akun
+    </a>
+  </div>
+</div>
+
+<!-- Statistik -->
+<div class="row g-4 mb-5">
+  <div class="col-sm-4">
+    <div class="card border-0 shadow-sm text-center h-100">
+      <div class="card-body py-4">
+        <div class="stat-icon bg-primary-subtle rounded-circle mx-auto mb-3"
+             style="width:60px;height:60px;display:flex;align-items:center;justify-content:center;">
+          <i class="fas fa-book fa-2x text-primary"></i>
+        </div>
+        <h2 class="fw-bold text-primary">{{ total_books }}</h2>
+        <p class="text-muted mb-0">Total Koleksi Buku</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card border-0 shadow-sm text-center h-100">
+      <div class="card-body py-4">
+        <div class="stat-icon bg-success-subtle rounded-circle mx-auto mb-3"
+             style="width:60px;height:60px;display:flex;align-items:center;justify-content:center;">
+          <i class="fas fa-check-circle fa-2x text-success"></i>
+        </div>
+        <h2 class="fw-bold text-success">{{ available_books }}</h2>
+        <p class="text-muted mb-0">Buku Tersedia</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="card border-0 shadow-sm text-center h-100">
+      <div class="card-body py-4">
+        <div class="stat-icon bg-info-subtle rounded-circle mx-auto mb-3"
+             style="width:60px;height:60px;display:flex;align-items:center;justify-content:center;">
+          <i class="fas fa-exchange-alt fa-2x text-info"></i>
+        </div>
+        <h2 class="fw-bold text-info">{{ total_returned }}</h2>
+        <p class="text-muted mb-0">Total Transaksi Selesai</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Buku Terbaru -->
+{% if featured %}
+<h4 class="fw-bold mb-3"><i class="fas fa-star me-2 text-warning"></i>Koleksi Terbaru</h4>
+<div class="row g-3 mb-5">
+  {% for book in featured %}
+  <div class="col-md-4 col-lg-2">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body text-center p-3">
+        <div class="book-cover-placeholder rounded mb-2"
+             style="height:80px;background:linear-gradient(135deg,#e3f2fd,#bbdefb);
+                    display:flex;align-items:center;justify-content:center;">
+          <i class="fas fa-book fa-2x text-primary opacity-50"></i>
+        </div>
+        <p class="small fw-semibold mb-1 text-truncate" title="{{ book.title }}">{{ book.title }}</p>
+        <p class="small text-muted mb-1 text-truncate">{{ book.author }}</p>
+        {% if book.available_stock > 0 %}
+          <span class="badge bg-success-subtle text-success">Tersedia</span>
+        {% else %}
+          <span class="badge bg-danger-subtle text-danger">Habis</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Fitur -->
+<h4 class="fw-bold mb-3"><i class="fas fa-cogs me-2 text-secondary"></i>Fitur Utama</h4>
+<div class="row g-3">
+  <div class="col-md-3">
+    <div class="card border-0 bg-light h-100">
+      <div class="card-body text-center">
+        <i class="fas fa-user-shield fa-2x text-primary mb-2"></i>
+        <h6 class="fw-bold">Autentikasi Aman</h6>
+        <small class="text-muted">Login & registrasi dengan enkripsi bcrypt</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 bg-light h-100">
+      <div class="card-body text-center">
+        <i class="fas fa-tasks fa-2x text-success mb-2"></i>
+        <h6 class="fw-bold">Kelola Peminjaman</h6>
+        <small class="text-muted">Ajukan, setujui, dan pantau status peminjaman</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 bg-light h-100">
+      <div class="card-body text-center">
+        <i class="fas fa-search fa-2x text-info mb-2"></i>
+        <h6 class="fw-bold">Katalog Buku</h6>
+        <small class="text-muted">Cari dan temukan buku berdasarkan judul/penulis</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 bg-light h-100">
+      <div class="card-body text-center">
+        <i class="fas fa-history fa-2x text-warning mb-2"></i>
+        <h6 class="fw-bold">Log Aktivitas</h6>
+        <small class="text-muted">Pencatatan semua aktivitas penting sistem</small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

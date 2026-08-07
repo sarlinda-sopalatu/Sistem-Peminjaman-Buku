@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Tambah' if action == 'add' else 'Edit' }} Buku{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-0 pt-3">
+        <h5 class="fw-bold mb-0">
+          <i class="fas fa-{{ 'plus-square' if action == 'add' else 'edit' }} me-2 text-primary"></i>
+          {{ 'Tambah Buku Baru' if action == 'add' else 'Edit Buku: ' ~ (book.title|truncate(40) if book) }}
+        </h5>
+      </div>
+      <div class="card-body">
+        <form method="POST"
+              action="{{ url_for('admin.add_book') if action == 'add' else url_for('admin.edit_book', bid=book.id) }}"
+              novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="title">Judul Buku <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="title" name="title"
+                     value="{{ book.title if book else form_data.get('title','') }}"
+                     required maxlength="300" placeholder="Masukkan judul buku lengkap">
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold" for="author">Penulis <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="author" name="author"
+                     value="{{ book.author if book else form_data.get('author','') }}"
+                     required maxlength="200" placeholder="Nama penulis">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold" for="isbn">ISBN</label>
+              <input type="text" class="form-control font-monospace" id="isbn" name="isbn"
+                     value="{{ book.isbn if book else form_data.get('isbn','') }}"
+                     maxlength="20" placeholder="978-xxx-xxx-xxx-x">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="publisher">Penerbit</label>
+              <input type="text" class="form-control" id="publisher" name="publisher"
+                     value="{{ book.publisher if book else form_data.get('publisher','') }}"
+                     maxlength="200">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold" for="year">Tahun Terbit</label>
+              <input type="number" class="form-control" id="year" name="year"
+                     value="{{ book.year if book else form_data.get('year','') }}"
+                     min="1000" max="2100" placeholder="2024">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold" for="stock">Jumlah Stok <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="stock" name="stock"
+                     value="{{ book.stock if book else form_data.get('stock','1') }}"
+                     required min="0" max="9999">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="category">Kategori</label>
+              <input type="text" class="form-control" id="category" name="category"
+                     value="{{ book.category if book else form_data.get('category','') }}"
+                     maxlength="100" placeholder="Pemrograman, Basis Data, Jaringan, dsb.">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="description">Deskripsi</label>
+              <textarea class="form-control" id="description" name="description" rows="3"
+                        maxlength="2000" placeholder="Sinopsis singkat buku…">{{ book.description if book else form_data.get('description','') }}</textarea>
+            </div>
+            {% if action == 'edit' and book %}
+            <div class="col-12">
+              <div class="alert alert-info py-2 small mb-0">
+                <i class="fas fa-info-circle me-1"></i>
+                Stok tersedia saat ini: <strong>{{ book.available_stock }}</strong>.
+                Mengubah stok akan menyesuaikan jumlah tersedia secara otomatis.
+              </div>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary fw-semibold">
+              <i class="fas fa-save me-1"></i>
+              {{ 'Tambah Buku' if action == 'add' else 'Simpan Perubahan' }}
+            </button>
+            <a href="{{ url_for('admin.manage_books') }}" class="btn btn-outline-secondary">
+              <i class="fas fa-arrow-left me-1"></i>Kembali
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
